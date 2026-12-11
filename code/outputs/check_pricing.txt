@@ -1,0 +1,9 @@
+$ python3 -I -B check_pricing.py
+n=3, dual scale 2^0: checked four price vectors including zero
+n=4, dual scale 2^20: checked four price vectors including zero
+n=4, dual scale 2^128: checked four price vectors including zero
+finite-column LP fixture: rational feasible witness, dual supporting price (1/2,1/2)
+
+real	0m42.150s
+user	0m0.046s
+sys	0m0.186s

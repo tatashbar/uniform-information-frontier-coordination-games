@@ -1,0 +1,252 @@
+\subsection{Additive evaluation for explicit payoff tables}
+\label{sec:explicit-computation}
+
+Write \(\mathcal F\) for the upward budget region in
+\eqref{eq:mid}--\eqref{eq:epi}, and, for a rational target budget vector \(z\),
+write
+\[
+ \rho(z)=\inf_{y\in\mathcal F}\max_j(y_j-z_j).
+\]
+All input probabilities and gains in this subsection are rational. The input
+includes the full table of gains, not circuits evaluating its entries.
+
+\begin{theorem}[Explicit-table additive algorithm]
+\label{thm:explicit-additive}
+Given the explicit table, the prior, the target and a rational budget vector
+\(z\), there is an algorithm, polynomial in their total binary length (which is
+at least \(mn2^{n-1}\)), that tests the exact feasibility
+conditions of Theorem~\ref{thm:feasibility}. On a feasible input it returns a
+rational midpoint array, with polynomially many positive modes, and certified
+rational resource bounds \(\widehat y\) for that array, such that
+\[
+ \rho(z)\le \max_j(\widehat y_j-z_j)
+      \le \rho(z)+O(n\log(n+1)).
+\]
+It also gives a lower bound within this error of its certified upper bound.
+The error is independent of the prior, payoff magnitudes, number of states and
+strict incentive margins. The statement allows arbitrary statewise target laws
+and simultaneous budgets in all states. It does not assert arbitrary-precision
+evaluation in polynomial time or a polynomial alphabet for the resulting
+information structure.
+\end{theorem}
+
+The guarantee concerns the program region \(\mathcal F\). By
+Theorem~\ref{thm:frontier}, the uniform excess of the actual frontier at \(z\)
+lies within the larger error of that theorem.
+
+\begin{proof}
+\noindent\textbf{Feasibility and a strict reference.}
+Check pooled low obedience and context reachability directly. To check the
+strict high-gain margin, use a unit path-flow problem on the subset lattice
+of each positive target cohort \((\theta,A)\). Its arc adds an actor and
+charges that actor's ordered gain. Multiply its contribution to the pooled
+gain by \(p_\theta\nu_\theta(A)\). A rational LP maximizes the minimum pooled
+gain over ever-adopting actors. Rows of actors who are high with zero target
+probability vanish identically and are deleted, together with their
+multipliers. This lattice construction uses at most
+\(O(m n3^n)\) arcs over all states and cohorts, polynomial in the full table
+size. If nobody adopts, the feasible target has the immediate zero-resource
+implementation. Otherwise, on a feasible input, decompose a strict LP solution
+into polynomially many paths per cohort. Put half of each path's mass at each
+endpoint cutoff and mix slightly toward the uniform cutoff distribution on
+that path. This gives a rational reference with both pooled half-gain margins
+at least \(\eta>0\), and a finite upper bound \(U_0\ge1\) on every resource
+coordinate. Both \(\eta\) and \(U_0\) may be taken to have polynomial bit
+length: the LP is rational, and smoothing can be inverse proportional to
+the gain bound divided by the strict margin.
+
+\noindent\textbf{Pricing one order.}
+A column is a cohort, an order, and a distribution \(t=(t_0,\ldots,t_s)\)
+over its \(s+1\) cuts, where \(s=|A|\). Given a normalized support price
+\(a_\theta,b_\theta\ge0\) for each state's two resources, with
+\(\sum_\theta(a_\theta+b_\theta)=1\), let \(\ell_k=-\log_2 t_k\) for
+internal cuts. Denote by \(F,M,S\) the sum, maximum, and sum of
+actor-adjacent maxima of these \(\ell_k\), respectively. The unit-mass version
+of \eqref{eq:epi} gives the scalar charge
+\[
+ \phi(\ell)=\min(a_\theta,b_\theta)S
+       +(b_\theta-a_\theta)_+F+(a_\theta-b_\theta)_+M .
+\]
+Indeed, \(S-F\ge M\) by Lemma~\ref{lem:forest}: at each precision level the
+edges above that level are a union of disjoint nontrivial path components,
+and incident vertices outnumber edges by the number of components. The
+minimum of \(a_\theta\alpha+b_\theta\gamma\) over \(\{\alpha\ge M,\ \gamma\ge F,\ \alpha+\gamma\ge S\}\)
+is therefore attained at \((M,S-M)\) or \((S-F,F)\), which gives the
+displayed formula. In particular, \(\phi\) is increasing and coordinatewise
+Lipschitz with an absolute constant (at prices normalized by
+\(a_\theta+b_\theta=1\), as used below, the constant is one).
+
+For fixed nonnegative multipliers on the two pooled funding rows of each
+actor, the linear price \(c_k\) of cut \(k\) on an order is the sum of its
+early arc prices \(\alpha\) up through the cut and late arc prices \(\beta\)
+after it. Each arc price is the negative of the corresponding multiplier
+times its ordered gain and state prior. These ordered path sums are the
+objects of the dual form of sequential obedience in
+\cite[Proposition~A.1]{MOT}. Set \(c_0^*=\min_k c_k\) on this
+order and \(d_k=c_k-c_0^*\). Uniformly over the cut prices,
+\begin{equation}
+ \min_t \left(\phi(-\log_2 t_{\rm int})+\sum_k t_kc_k\right)
+ =
+ c_0^*+\phi\bigl((\log_2(1+d_k))_{k\,\mathrm{int}}\bigr)
+       +O(s\log(s+1)).
+ \label{eq:priced-order-proxy}
+\end{equation}
+For the lower estimate, the possible reduction in the \(k\)-th log coordinate
+is at most \(\log_2(1+t_kd_k)\), and \(x-C\log_2(1+x)\) is bounded below
+for any fixed \(C\). For the upper estimate put
+\(t_k=1/[s(1+d_k)]\) at each internal cut, and put the remaining mass at a
+cheapest cut. This is a rational column; its linear premium is at most one
+and its internal logs increase over the proxy by at most \(\log_2 s\).
+When \(s\le1\) there is no entropy term.
+
+\noindent\textbf{Pricing all orders without enumerating them.}
+Searching over orders by dynamic programming on the lattice of subsets is
+the device of Held and Karp \cite{HK}.
+Let \(A_\alpha(V)\) be the shortest \(\alpha\)-path to a subset \(V\), and
+\(B_\beta(V)\) the shortest \(\beta\)-path from \(V\) to the terminal set.
+The reweighted prices on an arc \(V\to V'\) are
+\[
+ A_\alpha(V)+\alpha_{VV'}-A_\alpha(V')\ge0,\qquad
+ \beta_{VV'}+B_\beta(V')-B_\beta(V)\ge0.
+\]
+If \(c^*=\min_V[A_\alpha(V)+B_\beta(V)]\), the cut price minus \(c^*\)
+is the sum of three nonnegative quantities: the node term
+\(A_\alpha(V)+B_\beta(V)-c^*\), the reweighted early prefix accumulated
+for the chosen order, and its reweighted late suffix. There is a path meeting
+\(c^*\), by concatenating the two shortest paths at a minimizing node.
+Let \(W\) be any bound on the range of these differences, computed from
+absolute arc prices. Applying \eqref{eq:priced-order-proxy} to the path
+that meets \(c^*\) shows that a minimizing order's cheapest cut lies within
+\(L=O(s\log(1+W)+s\log(s+1)+1)\) of \(c^*\).
+Take a rational overestimate of \(L\) using binary lengths.
+
+After each arc, raise each nonnegative accumulator to the next point of the following grid: an arithmetic
+grid of spacing \(1/(20s)\) through \(4(L+2)\), and a geometric grid
+of ratio \(1+1/(20s)\) thereafter (the \(s=0\) case is trivial).
+Each accumulator is monotone in its direction of propagation. Below
+\(2(L+2)\) its rounding error is bounded by the sum of the arithmetic
+steps; everywhere its rounded value is at most \((1+1/(20s))^s\) times
+its true value plus a constant. The grid has polynomially many
+rational entries, of polynomial bit length, since its geometric part
+extends only to a fixed multiple of the largest cumulative price.
+
+Use both rounded accumulators as node states in the subset lattice, enforcing
+the early transition forward and the late transition backward. The early
+accumulator starts at zero, and the late accumulator ends at zero. For a
+given order both sequences are uniquely determined. Enumerate the integer
+part \(q\) of the smallest rounded cut price minus \(c^*\) up to \(L+2\);
+retain paths whose rounded cut prices minus \(c^*\) are at least \(q\)
+and which hit \([q,q+1)\) at least once. This last check needs one bit.
+In the proxy use \(c^*+q\) for the minimum and use the resulting nonnegative
+rounded differences \(\tilde d_k\) inside the logs. On a retained path the
+rounded minimum is below \(L+3<2(L+2)\); since the node term and the two
+reduced accumulators are nonnegative, each is below \(2(L+2)\) at that cut, all
+its roundings are arithmetic, and the rounded and true minima differ by at most
+\(1/10\). The same holds at every cut whose true difference is below \(2(L+2)\);
+there \(d_k-1/10\le\tilde d_k\le d_k+11/10\). At the remaining cuts the true
+difference \(X\) from \(c^*\) satisfies \(d_k\ge X-(L+3)\ge X/2-1\), and the
+rounded one is at most \(e^{1/20}(X+1/10)\). Hence
+\(9/10\le(1+\tilde d_k)/(1+d_k)\le4\) at every internal cut, each log moves by at
+most \(2\), and the proxy moves by at most \(2s+1\) on retained paths.
+Every true minimizing order is retained
+for some \(q\). The sum \(F\) charges individual internal nodes, \(S\)
+charges adjacent nodes (with the natural endpoint convention), and \(M\)
+needs only a running rounded maximum. The resulting shortest-path calculation
+is polynomial in the explicit table and the dual query's binary length.
+
+For a state with positive total support price \(a_\theta+b_\theta\), divide
+that state's prices by this total for the oracle and multiply its output
+and error back by the total. When both support prices are zero, choose an
+exact cheapest cut and smooth it slightly. More generally, within the
+bounded multiplier box below use tiny additional uniform smoothing to
+make each returned internal mass at least \(\sigma\), where
+\(s\sigma\le [100(1+W_{\rm box})m]^{-1}\) for a uniform unscaled cut-price
+range bound \(W_{\rm box}\). The added linear error summed over states
+is at most a constant; the log charge changes by at most a constant times
+\(n[-\log_2(1-s\sigma)]\) at normalized prices. Thus all returned costs
+are finite with uniform polynomial-bit bounds, including unpriced
+coordinates. Weighting the cohort errors by \(\nu_\theta(A)\) gives
+total error \(O(n\log(n+1))\), not this error times the number of states.
+
+\noindent\textbf{Precision and recovery of a certificate.}
+The oracle evaluates logs by rational intervals. After writing a positive
+rational argument as \(2^ez\), \(1\le z<2\), use
+\(\ln z=2\sum_{j\ge0}((z-1)/(z+1))^{2j+1}/(2j+1)\) with its geometric
+tail bound, and similarly for \(\ln 2\). Precision \(1/(100n^2)\) in
+each final log takes polynomial bit work; the scaling by \(|e|\) is included
+in the tail bound. Resource coordinates are rounded upward, which conservatively
+satisfies all three resource inequalities of the column. Each returned
+column enters the master linear program twice, with the rounded vertices
+\((\widehat M,\widehat S-\widehat M)\) and \((\widehat S-\widehat F,\widehat F)\);
+both satisfy the three inequalities because the rounded logs are still
+nonnegative, so that \(\widehat S-\widehat F\ge\widehat M\) by Lemma~\ref{lem:forest}.
+
+The dual maximizes the affine-price infimum over columns, minus the support
+price of the target budget, jointly over normalized support prices and
+nonnegative funding multipliers. Convex separation gives this value as
+\(\rho(z)\). The strict reference bounds the multiplier sum at an optimum
+by \(U_0/\eta\): holding the support price fixed, the reference bound
+decreases at rate at least \(\eta\) in the multiplier sum, while zero
+multipliers give a dual value of at least minus the support price of
+\(z\), as all resource coordinates are nonnegative. The compulsory smoothing
+allows one to restrict pricing to uniformly bounded resource slopes,
+within the stated additive error. Each oracle query yields an actual
+rational column per positive cohort and therefore a valid affine upper
+plane on the dual, within the pricing error at that query.
+
+We use a weak ellipsoid test in the manner of Gr\"otschel, Lov\'asz and
+Schrijver \cite{GLS}, with an approximate pricing oracle (compare
+\cite{Jansen}) and termination on the collected columns as in the
+ellipsoid-against-hope method \cite{PR,JLB}, at a proposed dual level
+\(\tau\). Keep the strict reference columns and the columns returned by
+queries. A plane below \(\tau\) cuts the superlevel set; if no plane is
+below it at a query, that query gives a lower bound of \(\tau\) minus the
+oracle error. Let \(g_{\rm coll}\) be the dual function of the collected
+columns; it is a minimum of finitely many affine functions, \(g_{\rm coll}\)
+is at least the dual function, and every cut used a plane \(P\ge g_{\rm coll}\)
+with \(P<\tau\) at the centre, so every ellipsoid contains
+\(\{g_{\rm coll}\ge\tau\}\cap\mathcal D\), where \(\mathcal D\) is the simplex
+of support prices (parametrized by \(2m-1\) coordinates) times the box
+\([0,2U_0/\eta]^{2n}\). Because every column has internal masses at least
+\(\sigma\) and the reference costs at most \(U_0\), the slopes of
+\(g_{\rm coll}\) are bounded by a number \(\Lambda\) of polynomial bit length
+fixed in advance. The reference planes give \(|\lambda|_1\le U_0/\eta\) at
+every maximizer of \(g_{\rm coll}\). Let \(\mathcal D\) contain the ball of
+radius \(r_{\mathcal D}\) around a point \(y_{\mathcal D}\), both of polynomial
+bit length. If \(\max_{\mathcal D}g_{\rm coll}\ge\tau+1\), let \(y^*\) be a
+maximizer and \(y'=y^*+\kappa(y_{\mathcal D}-y^*)\) with
+\(\kappa=1/(4\Lambda\,\mathrm{diam}\,\mathcal D)\). By convexity the ball of
+radius \(\kappa r_{\mathcal D}\) around \(y'\) lies in \(\mathcal D\), and on
+it \(g_{\rm coll}\ge\tau+1-2\Lambda\kappa\,\mathrm{diam}\,\mathcal D\ge\tau\).
+Its volume is a threshold of polynomial bit length, so once the ellipsoid
+volume falls below it, \(\max g_{\rm coll}<\tau+1\). This is a polynomial
+stopping rule, including for a prior encoded with exponentially small
+probabilities.
+
+The finite collected-column primal LP therefore gives a rational certified
+upper bound of \(\tau+1\) by LP duality. Bisection between this upper
+certificate and the pricing-error lower bound stops with the asserted
+additive interval. Merge repeated orders by convexity of the perspective
+costs; strict rows, if needed, are obtained by a small mixture with the
+reference at constant extra cost. The proof concerns midpoint arrays.
+The construction of Proposition~\ref{prop:construction} converts these
+arrays into information structures, without a computational alphabet claim.
+\end{proof}
+
+The program \texttt{check\_pricing.py} tests the order-selection step of this
+proof on one state and one cohort, the full set of \(n=3\) or \(4\) actors, at
+multiplier scales \(1\), \(2^{20}\) and \(2^{128}\) and four support-price
+pairs, including zero prices. It checks that the dynamic program's
+\(c^*\) equals the exhaustive minimum of the cut price over all orders, that
+the proxy of the order it returns is within a fixed tolerance of the
+exhaustive minimum of the proxy over all orders, and that the explicit column
+\(t_k=1/[n(1+d_k)]\) costs at most the proxy plus a fixed tolerance. It works
+with natural logarithms, and its tolerances \(8n+2\) and \(4n+2\) are its own
+constants, not constants of the text. It compares against the proxy on the
+right of \eqref{eq:priced-order-proxy}, not against the true minimum over
+cut distributions, so the lower half of that estimate is not tested; and in
+its own fixtures the linear price alone decides the order. Its finite-column
+fixture checks four hand-made columns for a feasible witness and a column-sum
+identity and solves no linear program. It does not test several states or
+cohorts, the smoothing, the strict reference, the multiplier bound, the
+ellipsoid stopping rule or the bisection.

@@ -1,0 +1,11 @@
+$ python3 -I -B check_seed.py
+no dominant state; exact joint target: state 0 all, state 1 none
+seed reachability 0 -> 1 -> 2; pooled lows have gain -2
+carved conditional state-0 mass 15/512 ; deficient player-2 body ranks before repair [0, 1]
+seed labels' strict unconditional numerators 15/1024, 7/512, 1/256
+minimum strict unconditional numerator by actor 213/1196032, 355/598016, 71/1196032
+PASS: exact atom masses, seed ancestry, safe-bulk and boundary labels
+
+real	0m21.572s
+user	0m0.077s
+sys	0m0.155s

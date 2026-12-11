@@ -1,0 +1,12 @@
+$ python3 -I -B check_succinct.py
+cycle-5: min-backward=1, K=1, strict product witness
+  clearing denominator=135000000000000, auxiliary clock=108000000000000
+two-cycles-5: min-backward=2, K=1, conditional TC > 1/2430000000000000000000
+  clearing denominator=135000000000000, auxiliary clock=108000000000000
+cycle-7: min-backward=1, K=1, strict product witness
+  clearing denominator=1229312000000000, auxiliary clock=702464000000000
+PASS: corrected paid labels, promise rows, public-TV gap, integer clearing
+
+real	0m6.296s
+user	0m0.092s
+sys	0m0.140s

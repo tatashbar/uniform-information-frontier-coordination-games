@@ -1,0 +1,10 @@
+$ python3 -I -B check_midpoint.py
+partial target: 3 B coalitions; strict half credits and pooled low obedience
+reversal eps=1/16: B midpoint gap=1/128, every main gap<=9/16; K=192, least margin=49/2383872, H=TC=log2(K); constant-good control H=TC=0
+reversal eps=1/64: B midpoint gap=1/512, every main gap<=9/64; K=768, least margin=193/151388160, H=TC=log2(K); constant-good control H=TC=0
+joint midpoint bit envelope: exact (H,TC)=(3,9),(4,8),(5,7)
+star N=5: odds=2^-2500, NO balanced orders=24, K=106; hidden lower>=4975/4, YES upper<=39, same >20x gap for TC and Wyner
+
+real	0m6.501s
+user	0m0.061s
+sys	0m0.171s

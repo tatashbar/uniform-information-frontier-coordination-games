@@ -1,0 +1,59 @@
+\section{The zero-dependence endpoint with succinct payoffs}
+\label{sec:succinct-zero}
+The additive bound in the information frontier does not by itself decide whether independence suffices. We now show that the exact zero endpoint is computationally hard even when a correlated implementation exists and the positive alternative is separated from zero.
+
+\begin{theorem}[Hardness of zero private dependence]\label{thm:succinct-zero}
+For binary-action supermodular games specified by lists of additive payoff gains, it is strongly NP-hard to decide whether a prescribed deterministic, state-by-state adoption law can be implemented in the least equilibrium with conditionally independent private signals. This holds with or without free public announcements and under the promise that the target admits an exact correlated implementation. There is an inverse-polynomial gap: in the negative instances, every exact implementation has average bad-state conditional private total correlation, \(N^{-1}\sum_s\E\,\TC(T\mid Q,s)\), above \(\delta^4/(10^6NM)\), an inverse polynomial, even after conditioning on a free public announcement. The reduction uses polynomially bounded integer payoff coefficients after a common clearing of denominators. The affirmative and promised correlated implementations have polynomial-size alphabets.
+\end{theorem}
+
+Here \(N\), \(M\), \(\delta\) and the bad states \(s\) are those of the reduction below. The input is the coefficient representation, not the expanded table with one entry for each action profile. The claim distinguishes zero from an inverse-polynomial positive cost. It does not imply hardness of approximation at the dimensions-dependent additive error in the information frontier. Only hardness is claimed, not membership in NP.
+
+\begin{proof}
+We reduce unweighted directed Feedback Arc Set \cite{Karp}. In the form we use, the question is whether some linear order of the vertices has at most \(K\) backward arcs. The problem is NP-complete and has no numerical data, so the hardness is strong once our coefficients are polynomially bounded. Let the input have \(N\ge2\) vertices and threshold \(K\). There are \(N\) graph actors and \(N\) disjoint pairs of auxiliary actors. A good state has prior \(1/2\); each of \(N\) bad states has prior \(1/(2N)\). In bad state \(s\), cyclically shift the graph roles among the graph actors, and designate pair \(s\) as its auxiliary pair. The target is all high in the good state, and exactly the graph actors and the designated pair high in each bad state. Let
+\[
+ M=N+1,\qquad \delta=\frac1{100NM},\qquad
+ \eta=\frac{\delta^2}{10^5N^2M},\qquad
+ g=\frac{N+K+1/2}{N}.
+\]
+Good-state gains are constant: \(g\) for a graph actor, \(\eta\) for an auxiliary actor. We describe the bad-state \emph{cost} of switching to high, the negative of its gain. The graph actor in role \(i\) pays
+\[
+ 1+\operatorname{indeg}(i)
+ - \#\{j:j\to i,\ j\text{ is high}\}
+ -\frac{M}{2}\#\{\text{designated auxiliary actors high}\}.
+\]
+A designated auxiliary actor pays \(1-2{\bf 1}\{\text{partner high}\}-(1+\delta)q\), where \(q\) is the fraction of graph actors high. All other auxiliary actors pay one. The gains are additive and nondecreasing in opponents' actions. Without the subsidy from the auxiliary pair, every order of the graph actors costs \(N\) plus its number of backward arcs.
+
+\paragraph{Affirmative instances.}
+Take an order with at most \(K\) backward arcs, and use its cyclic shifts in the bad states. Let \(c_{is}\) be the unsubsidized cost of graph actor \(i\) at her turn in state \(s\). Each physical actor visits each graph role, so \(\sum_s c_{is}\le N+K\). Give her a distinct label for each bad state, drawn deterministically there. In the good state assign that label probability
+\[
+ \frac{c_{is}+1/(8N)}{Ng},
+\]
+putting the remainder on a good-only label. These probabilities sum to at most \((N+K+1/8)/(N+K+1/2)<1\). The indicated orders are strictly funded, with margin \(1/(8N)\) per paid label after normalizing by its bad state's prior. Once the graph actors are high, a designated auxiliary actor pays \(-\delta\) even if its partner is low. Give each auxiliary actor distinct labels for her designated state, the other bad states, and the good state. The prescribed high types activate strictly and the prescribed low types have negative gains. Good-state labels can be drawn independently; bad-state labels are deterministic.
+
+\paragraph{The exact implementation promise.}
+Even in a negative instance, each designated pair can activate before the graph actors. In its bad state, let \(S\) be uniform on \(\{1,\dots,L\}\) for \(L=\lceil4/(N\eta)\rceil\), and give the two auxiliary actors labels \((S,S+1)\) or \((S+1,S)\) with equal probability, activated in increasing numerical order. At each interior label the two bad cost contributions cancel; the first label incurs a cost of \(1/(2L)\), weighted by its label probability, and the last receives a benefit of that size. Each auxiliary actor's good-state label puts probability \(1/4\) on the first rank and \(3/(4L)\) on every other rank. The first rank receives good credit \(N\eta/4\ge1/L\) after the same prior normalization; all the other ranks are also strict. The graph actors receive distinct bad-state labels placed after the auxiliary pair and a pure-good label. Once the designated pair is high, its subsidy \(M\) exceeds each graph actor's maximum unsubsidized cost. Other auxiliary actors are on their separate low labels. This is a finite exact implementation for every graph; it does not use an order of the graph.
+
+\paragraph{The negative instances.}
+Allow an arbitrary free public signal \(Q\) on a standard Borel space. Write \(P_s\) and \(P_G\) for its laws in bad state \(s\) and the good state. With respect to \(P_s\), let \(L_s\) be the Radon--Nikodym derivative of the absolutely continuous part of \(P_G\). Thus \(\mathbb E_{P_s}L_s\le1\), and the posterior odds of good versus state \(s\) equal \(NL_s\) for \(P_s\)-almost every announcement. The derivative is zero when the branch has no good-state posterior; singular good-state mass has zero \(P_s\)-weight. The deterministic target holds branch by branch in each bad state.
+
+Fix a branch of a bad state and serialize the true strict activation order, including the types of the graph actors and of the designated pair. For a comparison law, take the product of the conditional private marginals in this branch, retaining the same rank and activation status for each label. Let \(v_s(Q)\) be the total variation distance from the true conditional private law to this product. Write \(\tau=\delta^2/100\). Call a bad-state branch exceptional if either \(v_s(Q)>\tau\) or \(N\eta L_s(Q)>\delta^2/32\). If the average conditional total correlation \(\bar I_B=N^{-1}\sum_s \mathbb E_{P_s}\TC(T\mid Q,s)\) is at most \(\tau^2/(100NM)\), the fraction of exceptions, averaging over bad states and announcements, is at most
+\[
+ \frac{32N\eta}{\delta^2}+\frac{\bar I_B}{2\tau^2}
+ <\frac{.006}{NM}.
+\]
+The first term is Markov's inequality; the second uses Pinsker's inequality, valid with this constant for either nats or bits.
+
+On a nonexceptional branch consider cumulative label masses in the reference product law. Before the mean cumulative graph mass reaches \(1-2\delta\), neither designated auxiliary actor can reach cumulative mass \(\delta/4\). For otherwise consider the first such auxiliary actor, truncating the crossing type only for accounting. Its cost on the product prefix is at least \((\delta/2)(\delta/4)=\delta^2/8\): the graph term leaves a cost of at least \(\delta\), and the partner term removes at most \(\delta/2\). The true strict inequalities fund the same prefix with at most \(\delta^2/32\) of good-state credit. There is no contribution from another bad state, because this auxiliary actor is required low there. Switching joint laws changes the prefix cost by at most \(6\tau\), since its absolute cost is at most three. The resulting upper bound is below \(\delta^2/8\), a contradiction.
+
+In the reference law, graph activations through the threshold-crossing type receive at most \(NM\delta/4\) in total subsidy. Subsequent graph mass sums to at most \(2N\delta\), and its subsidy is at most \(2NM\delta\). The true law changes the total cost comparison by at most \(2NM\tau\). On an exceptional branch simply bound the subsidy by \(NM\). In a negative instance the unsubsidized cost in \emph{every} realized order is at least \(N+K+1\). Hence the expected graph cost, averaging over bad states and announcements, is at least
+\[
+ N+K+1-\tfrac94 NM\delta-2NM\tau-.006
+ > N+K+1/2=Ng.
+\]
+This contradicts summing the true activation inequalities: \(Ng\) is all the normalized good credit available to graph actors. The argument includes conditional product mechanisms and gives the lower bound \(\bar I_B>\tau^2/(100NM)=\delta^4/(10^6 NM)\) for every exact implementation.
+
+\paragraph{Size and robustness.}
+Set \(A=100NM\) and \(D=10^5N^2MA^2\). Multiplying gains by \(D\) clears the denominators \(2N\), \(AN\), \(2\), and \(D\), and all resulting integer gains are polynomially bounded. The affirmative alphabet has at most \(N+1\) graph labels and three labels per auxiliary actor; the promise construction needs at most \(\lceil4D/N\rceil+2\) per auxiliary actor. The following remark is not used in the theorem. Adding sufficiently small strictly positive interaction coefficients to zero slopes first puts an inverse-polynomial neighborhood inside the supermodular class. Then change the gain at each profile of opponents' actions by at most \(\zeta=\eta/10\), staying in the supermodular class. The paid graph margin \(1/(8N)\) loses at most \((N+1)\zeta\). The promise's first and interior labels remain strict, as their good contributions lose at most one tenth of their value and their bad numerator changes by at most \(\zeta/L\). In the negative proof the branch Markov term uses \(N(\eta+\zeta)L_s\); the prefix comparison for the auxiliary pair adds \(\zeta\), and the final cost-versus-credit comparison loses at most \(2N\zeta\). The displayed contradictions remain strict. Thus neither the promise nor the separation rests on a payoff tie.
+\end{proof}
+
+The program \texttt{check\_succinct.py} checks the constants of this proof and the graph orders; it does not build the signaling game. It enumerates all orders of three graphs (a five-cycle, two three-cycles sharing a vertex, and a seven-cycle) and confirms that the unsubsidized cost equals \(N\) plus the number of backward arcs; for the affirmative graphs it checks the cyclic-shift sums, the good-state probabilities and the robustness margin; it checks the signed numerators of the auxiliary clock for one modest length, and the scalar inequalities of the promise and the negative-instance argument, the denominator clearing and the perturbation margins for \(N=2,3,5,7,10,50,100\) and \(1000\). For the negative graph it checks only that the minimum number of backward arcs exceeds \(K\); its printed line ``conditional TC \(>\)'' is the constant \(\delta^4/(10^6NM)\) of the theorem evaluated at \(N=5\), not a quantity computed for that instance. That no implementation of a negative instance has smaller total correlation rests on the proof alone.

@@ -1,0 +1,15 @@
+$ python3 -I -B check_chart.py
+interactive G and B; exact B law: all=1/2, empty=1/2
+shared midpoint: strict prefix/suffix numerators (1/32, 19/32); (13/64, 27/64); (25/64, 15/64); (13/32, 7/32)
+mesh K=512; conditional-G reserve=1/100; endpoint bands=18
+B rank supports (511, 512, 512, 511)
+B active-mode prefix keys (4, 5) ; conditional-B seed entropy increases by 1/2 bit
+actual B joint cutoff probabilities 4337/32704 and 1207/9344
+unfunded high-label counts before reserve (4, 1, 0, 0)
+max raw conditional-G mass needed to cover deficits 11/2044
+minimum certified unconditional high-label margin 59/26316500
+PASS: joint-law variation at identical marginal signals and exact least equilibrium
+
+real	0m24.922s
+user	0m0.046s
+sys	0m0.234s
